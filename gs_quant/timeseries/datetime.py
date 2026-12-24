@@ -981,7 +981,7 @@ def bucketize(series: pd.Series, aggregate_function: AggregateFunction, period: 
 
     if result.empty:
         return result
-    last_timestamp = min(series.index[-1], result.index[-1])
+    last_timestamp = min(series.index.max(), result.index[-1])
     idx = result.index[:-1].insert(len(result) - 1, last_timestamp)
     result.index = idx
     return result

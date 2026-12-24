@@ -513,6 +513,16 @@ def test_bucketize():
     assert_series_equal(actual, expected, check_index_type=False)
 
 
+def test_bucketize_unsorted_input():
+    dates = pd.to_datetime(['2021-02-12', '2021-01-08', '2021-02-03', '2021-01-31'])
+    series = pd.Series([4, 1, 3, 2], index=dates)
+
+    actual = bucketize(series, AggregateFunction.SUM, AggregatePeriod.MONTH)
+
+    expected = pd.Series([3, 7], index=pd.to_datetime(['2021-01-31', '2021-02-12']))
+    assert_series_equal(actual, expected, check_freq=False)
+
+
 def test_day_count():
     assert day_count(dt.date(2021, 5, 7), dt.date(2021, 5, 10)) == 1
     assert day_count(dt.date(2021, 5, 10), dt.date(2021, 5, 14)) == 4
