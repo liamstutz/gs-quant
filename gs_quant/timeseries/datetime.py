@@ -824,8 +824,14 @@ def prepend(x: list[pd.Series]) -> pd.Series:
     non_empty = _with_timestamp_index([s for s in x if not s.empty])
     if len(non_empty) < 2:
         return (non_empty or x)[0].copy()
-    parts = [this.loc[this.index < following.index[0]] for this, following in zip(non_empty, non_empty[1:])]
-    return pd.concat(parts + [non_empty[-1]])
+    # A later series can start earlier than its immediate predecessor.
+    parts = [non_empty[-1]]
+    cutoff = non_empty[-1].index[0]
+    for series in reversed(non_empty[:-1]):
+        if series.index[0] < cutoff:
+            parts.append(series.loc[series.index < cutoff])
+            cutoff = series.index[0]
+    return pd.concat(parts[::-1])
 
 
 @plot_function

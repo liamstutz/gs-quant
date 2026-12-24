@@ -458,6 +458,16 @@ def test_append():
     assert_series_equal(actual, expected, obj='append two real-time series')
 
 
+def test_prepend_with_overlapping_histories():
+    dates = pd.date_range('2019-01-01', periods=5)
+    proxy = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0], index=dates)
+    short = pd.Series([40.0, 50.0], index=dates[3:])
+    latest = pd.Series([300.0, 400.0, 500.0], index=dates[2:])
+
+    expected = pd.Series([1.0, 2.0, 300.0, 400.0, 500.0], index=dates)
+    assert_series_equal(prepend([proxy, short, latest]), expected)
+
+
 def test_prepend():
     x = pd.Series([1.0, 2.0, 3.0, 4.0, 5.0, 7.0], index=pd.date_range('2019-01-01', "2019-01-06"))
     y = pd.Series([3.1, 4.1, 5.1], index=pd.date_range('2019-01-03', '2019-01-05'))
